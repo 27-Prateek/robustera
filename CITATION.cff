@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Robustera in research, please cite it as below."
+title: "Robustera: budget-aware discovery, confirmation and replay of ML failure boundaries"
+abstract: >-
+  Robustera stress-tests trained machine-learning models under realistic data
+  perturbations. It searches a perturbation space for the boundary where a model stops
+  meeting its requirement, confirms the failures it finds on independent holdout data
+  with multiplicity-corrected tests, and writes a replayable evidence bundle.
+type: software
+authors:
+  - name: "S M Asiful Islam Saky"
+repository-code: "https://github.com/saky-semicolon/robustera"
+url: "https://saky-semicolon.github.io/robustera/"
+version: 0.1.0
+license: Apache-2.0
+keywords:
+  - machine learning
+  - robustness
+  - stress testing
+  - failure boundary
+  - active learning
+  - model validation

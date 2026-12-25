@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/saky-semicolon/robustera/discussions
+    about: Ask how to use Robustera, or share an idea, in GitHub Discussions.
+  - name: Security vulnerability
+    url: https://github.com/saky-semicolon/robustera/security/advisories/new
+    about: Report security issues privately, never in a public issue.
+  - name: Documentation
+    url: https://saky-semicolon.github.io/robustera/
+    about: Guides, CLI reference and API reference.

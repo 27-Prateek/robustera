@@ -1,0 +1,8 @@
+/* Robustera docs: small additions to Material's defaults */
+[data-md-color-primary="indigo"] { --md-primary-fg-color: #312e81; --md-primary-fg-color--dark: #1e1b4b; }
+[data-md-color-accent="teal"] { --md-accent-fg-color: #0d9488; }
+.rb-hero { text-align: center; margin: 0.5rem 0 1.5rem; }
+.rb-hero img.rb-logo { width: 96px; }
+.rb-hero h1 { margin: 0.4rem 0 0.2rem; font-weight: 800; }
+.rb-hero p.rb-tag { font-size: 1.15rem; opacity: 0.85; margin-top: 0; }
+.rb-shot { display: block; margin: 1rem auto; max-width: 100%; border-radius: 8px; }

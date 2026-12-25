@@ -1,0 +1,464 @@
+{
+  "$defs": {
+    "AtlasModel": {
+      "additionalProperties": true,
+      "properties": {
+        "dimensions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dimensions",
+          "type": "array"
+        },
+        "n_observed": {
+          "title": "N Observed",
+          "type": "integer"
+        },
+        "n_failed": {
+          "title": "N Failed",
+          "type": "integer"
+        },
+        "regions": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Regions",
+          "type": "array"
+        },
+        "predicted": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Predicted"
+        },
+        "curves": {
+          "additionalProperties": true,
+          "title": "Curves",
+          "type": "object"
+        }
+      },
+      "required": [
+        "dimensions",
+        "n_observed",
+        "n_failed",
+        "regions",
+        "predicted",
+        "curves"
+      ],
+      "title": "AtlasModel",
+      "type": "object"
+    },
+    "ManifestModel": {
+      "additionalProperties": true,
+      "properties": {
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "robustera_version": {
+          "title": "Robustera Version",
+          "type": "string"
+        },
+        "run_spec": {
+          "additionalProperties": true,
+          "title": "Run Spec",
+          "type": "object"
+        },
+        "environment": {
+          "additionalProperties": true,
+          "title": "Environment",
+          "type": "object"
+        },
+        "data": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Data",
+          "type": "object"
+        },
+        "model": {
+          "additionalProperties": true,
+          "title": "Model",
+          "type": "object"
+        },
+        "space": {
+          "additionalProperties": true,
+          "title": "Space",
+          "type": "object"
+        },
+        "budget": {
+          "additionalProperties": true,
+          "title": "Budget",
+          "type": "object"
+        },
+        "evaluation_keys": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Evaluation Keys",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "robustera_version",
+        "run_spec",
+        "environment",
+        "data",
+        "model",
+        "space",
+        "budget",
+        "evaluation_keys"
+      ],
+      "title": "ManifestModel",
+      "type": "object"
+    },
+    "RecordModel": {
+      "additionalProperties": true,
+      "properties": {
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "phase": {
+          "title": "Phase",
+          "type": "string"
+        },
+        "split": {
+          "title": "Split",
+          "type": "string"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "scenario": {
+          "additionalProperties": true,
+          "title": "Scenario",
+          "type": "object"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": true,
+          "title": "Values",
+          "type": "object"
+        },
+        "u": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "U"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "uncertain",
+            "error",
+            "invalid",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "skipped": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Skipped",
+          "type": "object"
+        },
+        "margin": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Margin"
+        },
+        "margin_se": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Margin Se"
+        },
+        "margin_lower": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Margin Lower"
+        },
+        "margin_upper": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Margin Upper"
+        },
+        "failed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Failed"
+        },
+        "evidence": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "n_rows": {
+          "title": "N Rows",
+          "type": "integer"
+        },
+        "predictions": {
+          "title": "Predictions",
+          "type": "integer"
+        },
+        "cached": {
+          "title": "Cached",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "index",
+        "phase",
+        "split",
+        "key",
+        "scenario",
+        "description",
+        "values",
+        "u",
+        "status",
+        "metrics",
+        "skipped",
+        "margin",
+        "margin_se",
+        "margin_lower",
+        "margin_upper",
+        "failed",
+        "evidence",
+        "n_rows",
+        "predictions",
+        "cached"
+      ],
+      "title": "RecordModel",
+      "type": "object"
+    },
+    "SummaryModel": {
+      "additionalProperties": true,
+      "properties": {
+        "decision": {
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive",
+            "invalid"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "evaluations": {
+          "title": "Evaluations",
+          "type": "integer"
+        },
+        "predictions": {
+          "title": "Predictions",
+          "type": "integer"
+        },
+        "observed_failures": {
+          "title": "Observed Failures",
+          "type": "integer"
+        },
+        "significant_failures": {
+          "title": "Significant Failures",
+          "type": "integer"
+        },
+        "failure_regions": {
+          "title": "Failure Regions",
+          "type": "integer"
+        },
+        "confirmed_failures": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confirmed Failures"
+        }
+      },
+      "required": [
+        "decision",
+        "reasons",
+        "evaluations",
+        "predictions",
+        "observed_failures",
+        "significant_failures",
+        "failure_regions",
+        "confirmed_failures"
+      ],
+      "title": "SummaryModel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/SummaryModel"
+    },
+    "decision": {
+      "enum": [
+        "pass",
+        "fail",
+        "inconclusive",
+        "invalid"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    },
+    "baseline": {
+      "$ref": "#/$defs/RecordModel"
+    },
+    "atlas": {
+      "$ref": "#/$defs/AtlasModel"
+    },
+    "confirmation": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Confirmation"
+    },
+    "shrink": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Shrink",
+      "type": "array"
+    },
+    "shifts": {
+      "additionalProperties": true,
+      "title": "Shifts",
+      "type": "object"
+    },
+    "subgroups": {
+      "additionalProperties": true,
+      "title": "Subgroups",
+      "type": "object"
+    },
+    "records": {
+      "items": {
+        "$ref": "#/$defs/RecordModel"
+      },
+      "title": "Records",
+      "type": "array"
+    },
+    "manifest": {
+      "$ref": "#/$defs/ManifestModel"
+    }
+  },
+  "required": [
+    "schema_version",
+    "summary",
+    "decision",
+    "reasons",
+    "baseline",
+    "atlas",
+    "confirmation",
+    "shrink",
+    "shifts",
+    "subgroups",
+    "records",
+    "manifest"
+  ],
+  "title": "Robustera report v1.1",
+  "type": "object",
+  "$id": "urn:robustera:schema:report:1.1"
+}

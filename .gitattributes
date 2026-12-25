@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.npz binary
+*.pkl binary
+*.ipynb linguist-documentation
+docs/** linguist-documentation
+benchmarks/results/** linguist-generated
+docs/assets/*.svg linguist-generated

@@ -1,0 +1,140 @@
+{% if standalone %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>Robustera report — {{ title }}</title>
+{% endif %}
+<style>
+.rb-root{color-scheme:light;--surface-1:#ffffff;--page:#f9f9f9;--text-primary:#191919;--text-secondary:#666666;--grid:#e7e7e7;--axis:#bdbdbd;--series-1:#257de0;--good:#0aac23;--critical:#dc3c3d;--warning:#fbb315;--good-text:#006c10;
+font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text-primary);background:var(--page);padding:24px;max-width:1100px;margin:0 auto}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .rb-root{color-scheme:dark;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#555;--series-1:#338ced;--good-text:#0aac23}}
+:root[data-theme="dark"] .rb-root{color-scheme:dark;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#555;--series-1:#338ced;--good-text:#0aac23}
+.rb-root h1{font-size:22px;margin:0 0 4px}.rb-root h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid var(--grid);padding-bottom:4px}
+.rb-card{background:var(--surface-1);border:1px solid var(--grid);border-radius:8px;padding:16px;margin:12px 0}
+.rb-banner{display:flex;gap:12px;align-items:center;font-size:16px}
+.rb-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 12px;font-weight:600;color:#fff}
+.rb-pass{background:var(--good)}.rb-fail{background:var(--critical)}.rb-invalid,.rb-inconclusive{background:var(--warning);color:#0b0b0b}
+.rb-root table{border-collapse:collapse;width:100%;font-size:13px}.rb-root th,.rb-root td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+.rb-root th{color:var(--text-secondary);font-weight:600}.rb-num{text-align:right;font-variant-numeric:tabular-nums}
+.rb-muted{color:var(--text-secondary)}.rb-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.rb-chart{width:100%;height:auto}.rb-tick{font-size:11px;fill:var(--text-secondary)}.rb-axis-title{font-size:12px;fill:var(--text-secondary)}.rb-label{font-size:11px;fill:var(--text-secondary)}
+.rb-legend{display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0}
+.rb-root code{font-size:12px}.rb-root details summary{cursor:pointer;color:var(--text-secondary)}
+.rb-st-fail{color:var(--critical);font-weight:600}.rb-st-pass{color:var(--good-text)}
+</style>
+{% if standalone %}</head><body style="margin:0">{% endif %}
+<div class="rb-root">
+<h1>Robustera stress-test report</h1>
+<div class="rb-muted">{{ title }} · robustera {{ manifest.robustera_version }} · {{ manifest.created }}</div>
+
+<div class="rb-card rb-banner">
+  <span class="rb-badge rb-{{ decision }}">{% if decision == 'pass' %}✓{% elif decision == 'fail' %}✕{% else %}!{% endif %} {{ decision|upper }}</span>
+  <div>{% for r in reasons %}<div>{{ r }}</div>{% endfor %}</div>
+</div>
+
+<h2>Summary</h2>
+<div class="rb-card"><table>
+<tr><th>Gates</th><td>{% for g in summary.gates %}<code>{{ g.metric }}</code> {{ '≥' if gate_dirs[loop.index0]=='higher' else '≤' }} {{ g.threshold }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+<tr><th>Search method</th><td>{{ manifest.searcher.method }} (stop: {{ summary.stop_reason or 'budget' }})</td></tr>
+<tr><th>Evaluations</th><td>{{ summary.evaluations }} search + {{ summary.confirm_evaluations }} confirmation · {{ summary.predictions }} predictions · {{ "%.1f"|format(summary.seconds) }} s</td></tr>
+<tr><th>Observed failures</th><td>{{ summary.observed_failures }} (point estimate g&lt;0), {{ summary.significant_failures }} with CI entirely below 0, {{ summary.model_errors }} model errors, {{ summary.failure_regions }} region(s)</td></tr>
+<tr><th>Confirmed failures</th><td>{% if summary.confirmed_failures is none %}<span class="rb-muted">no independent confirmation data supplied — findings are exploratory</span>{% else %}{{ summary.confirmed_failures }} of {{ summary.confirmation_family }} locked scenarios ({{ confirmation.correction }}-adjusted, α = {{ confirmation.alpha }}){% endif %}</td></tr>
+</table></div>
+
+<h2>Clean baseline</h2>
+<div class="rb-card"><table>
+<tr><th>Metric</th><th class="rb-num">Search split</th><th class="rb-num">Confirmation split</th></tr>
+{% for m, v in summary.baseline_search.items() %}
+<tr><td><code>{{ m }}</code></td><td class="rb-num">{{ fmt(v) }}</td><td class="rb-num">{{ fmt(summary.baseline_confirm[m]) if summary.baseline_confirm else '—' }}</td></tr>
+{% endfor %}
+</table>
+{% if baseline.skipped %}<p class="rb-muted">Skipped: {% for k, v in baseline.skipped.items() %}<code>{{ k }}</code> ({{ v }}){% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+</div>
+
+{% if curves %}
+<h2>Stress curves (observed, one dimension at a time)</h2>
+<div class="rb-legend"><span>● pass</span><span style="color:var(--critical)">✕ below threshold</span><span>– – threshold</span></div>
+<div class="rb-grid2">
+{% for c in curves %}<div class="rb-card">{{ c.svg|safe }}
+<div class="rb-muted">Stress AUC{% if c.stress_auc_range %} over [{{ c.stress_auc_range[0] }}, {{ c.stress_auc_range[1] }}]{% endif %}: {{ fmt(c.stress_auc) }}</div>
+<details><summary>Table view</summary><table><tr><th>{{ c.dimension }}</th><th class="rb-num">{{ c.metric }}</th><th>status</th></tr>
+{% for p in c.points %}<tr><td>{{ p[0] }}</td><td class="rb-num">{{ fmt(p[1]) }}</td><td>{{ p[4] }}</td></tr>{% endfor %}</table></details>
+</div>{% endfor %}
+</div>
+{% endif %}
+
+<h2>Failure atlas</h2>
+<div class="rb-card">
+{% if atlas_svg %}
+<div class="rb-legend"><span>● pass</span><span style="color:var(--critical)">✕ fail</span><span>○ uncertain (CI straddles 0)</span>{% if has_grid %}<span>background: surrogate-predicted margin (blue = pass, red = fail, black line = predicted boundary)</span>{% endif %}</div>
+{{ atlas_svg|safe }}
+{% endif %}
+{% if atlas_note %}<p class="rb-muted">{{ atlas_note }}</p>{% endif %}
+{% if atlas.predicted %}
+<p><strong>Surrogate-predicted</strong> ({{ atlas.predicted.surrogate }}, α = {{ atlas.predicted.alpha }}, {{ atlas.predicted.n_reference }} valid reference points):
+predicted fail {{ pct(atlas.predicted.fraction_predicted_fail) }}, predicted pass {{ pct(atlas.predicted.fraction_predicted_pass) }}, <strong>unknown {{ pct(atlas.predicted.fraction_unknown) }}</strong>.
+<span class="rb-muted">Predicted regions are interpolations of observed evidence, not guarantees.</span></p>
+{% endif %}
+{% if atlas.regions %}
+<p class="rb-muted">Regions: {{ atlas.region_definition }}.</p>
+<table><tr><th>Region</th><th class="rb-num">Failing evaluations</th><th class="rb-num">Significant</th><th class="rb-num">Model errors</th><th class="rb-num">Worst margin</th><th>Least severe observed failure</th></tr>
+{% for r in atlas.regions %}<tr><td>{{ r.region }}</td><td class="rb-num">{{ r.size }}</td><td class="rb-num">{{ r.n_significant }}</td><td class="rb-num">{{ r.n_errors }}</td><td class="rb-num">{{ fmt(r.worst_margin) }}</td><td>{% for k, v in r.least_severe["values"].items() %}<code>{{ k }}={{ fmt(v) }}</code> {% endfor %}</td></tr>{% endfor %}
+</table>
+{% else %}<p>No failures were observed within the searched space and budget. This is not evidence that none exist.</p>{% endif %}
+</div>
+
+{% if shrink %}
+<h2>Shrunk failures</h2>
+<div class="rb-card"><table><tr><th>Start</th><th>Shrunk (least severe still failing)</th><th class="rb-num">Margin</th><th class="rb-num">Severity</th><th class="rb-num">Evals</th></tr>
+{% for s in shrink %}<tr><td>{% for k, v in s.start.items() %}<code>{{ k }}={{ fmt(v) }}</code> {% endfor %}</td><td>{% for k, v in s.result.items() %}<code>{{ k }}={{ fmt(v) }}</code> {% endfor %}</td><td class="rb-num">{{ fmt(s.start_margin) }} → {{ fmt(s.result_margin) }}</td><td class="rb-num">{{ fmt(s.start_severity) }} → {{ fmt(s.result_severity) }}</td><td class="rb-num">{{ s.evaluations }}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{% if confirmation %}
+<h2>Independent confirmation</h2>
+<div class="rb-card">
+<p>The family of {{ confirmation.family_size }} scenario(s) was locked (SHA-256 <code>{{ confirmation.lock_hash[:16] }}…</code>) before any prediction on the confirmation split ({{ confirmation.confirm_split_rows }} rows). Test: one-sided bootstrap of H1: g(s) &lt; 0, {{ confirmation.n_boot_effective }} replicates, {{ confirmation.correction }} correction, α = {{ confirmation.alpha }}.</p>
+<table><tr><th>Scenario</th><th>Source</th><th class="rb-num">Search margin</th><th class="rb-num">Holdout margin [CI]</th><th class="rb-num">p (adj.)</th><th class="rb-num">Δ vs clean [CI]</th><th>Confirmed</th></tr>
+{% for e in confirmation.scenarios %}<tr><td>{{ e.description }}</td><td>{{ e.source }}</td><td class="rb-num">{{ fmt(e.search_margin) }}</td><td class="rb-num">{{ fmt(e.margin) }} [{{ fmt(e.margin_lower) }}, {{ fmt(e.margin_upper) }}]</td><td class="rb-num">{{ fmt(e.p_value) }} ({{ fmt(e.p_adjusted) }})</td><td class="rb-num">{% if e.degradation and e.degradation.estimate is defined %}{{ fmt(e.degradation.estimate) }} [{{ fmt(e.degradation.lower) }}, {{ fmt(e.degradation.upper) }}]{% else %}—{% endif %}</td><td>{% if e.confirmed %}<span class="rb-st-fail">✕ confirmed</span>{% else %}<span class="rb-muted">not confirmed</span>{% endif %}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{% if subgroups %}
+<h2>Subgroups (clean model)</h2>
+<p class="rb-muted">Search split: exploratory, with CIs and multiplicity-adjusted tests of H1: the subgroup fails the gate. Subgroups with a negative search margin are locked and re-tested on the confirmation split; only those results are confirmatory. The "worst" subgroup is the minimum of point estimates and is biased toward failure.</p>
+{% for split in ("search", "confirm") %}{% if subgroups.get(split) %}{% set sg = subgroups.get(split) %}
+<div class="rb-card"><strong>{{ split }}</strong> — <code>{{ sg.metric }}</code>, minimum support {{ sg.min_support }}, {{ sg.correction }} over {{ sg.family_size }} test(s){% if sg.worst %}; worst point estimate: {{ sg.worst.group }}={{ sg.worst.level }} ({{ fmt(sg.worst.value) }}, n={{ sg.worst.support }}){% endif %}
+<table><tr><th>Group</th><th>Level</th><th class="rb-num">n</th><th class="rb-num">{{ sg.metric }} [CI]</th><th class="rb-num">p (adj.)</th><th>Fails gate</th><th>Note</th></tr>
+{% for r in sg.subgroups %}<tr><td>{{ r.group }}</td><td>{{ r.level }}</td><td class="rb-num">{{ r.support }}</td><td class="rb-num">{{ fmt(r.value) }}{% if r.lower is defined %} [{{ fmt(r.lower) }}, {{ fmt(r.upper) }}]{% endif %}</td><td class="rb-num">{% if r.p_adjusted is defined %}{{ fmt(r.p_adjusted) }}{% endif %}</td><td>{% if r.significant_failure %}<span class="rb-st-fail">✕ {{ 'confirmed' if split == 'confirm' else 'yes' }}</span>{% elif r.p_adjusted is defined %}no{% endif %}</td><td class="rb-muted">{{ r.skipped or '' }}</td></tr>{% endfor %}
+</table></div>
+{% endif %}{% endfor %}
+{% endif %}
+
+{% if shifts %}
+<h2>Natural shift datasets</h2>
+<div class="rb-card"><table><tr><th>Dataset</th><th class="rb-num">Rows</th>{% for g in summary.gates %}<th class="rb-num">{{ g.metric }}</th>{% endfor %}<th>Status</th></tr>
+{% for name, s in shifts.items() %}<tr><td>{{ name }}</td><td class="rb-num">{{ s.n_rows }}</td>{% for g in summary.gates %}<td class="rb-num">{{ fmt(s.metrics.get(g.metric)) }}</td>{% endfor %}<td>{{ s.status }}</td></tr>{% endfor %}</table></div>
+{% endif %}
+
+{% if convergence_svg %}<h2>Search diagnostics</h2><div class="rb-card">{{ convergence_svg|safe }}</div>{% endif %}
+
+<h2>Evaluations ({{ records|length }})</h2>
+<div class="rb-card"><details><summary>Show all evaluations</summary><table>
+<tr><th>#</th><th>Phase</th><th>Split</th><th>Scenario</th><th class="rb-num">Margin</th><th class="rb-num">CI</th><th>Status</th><th class="rb-num">ms/row</th></tr>
+{% for r in records %}<tr><td>{{ r.index }}</td><td>{{ r.phase }}</td><td>{{ r.split }}</td><td>{{ r.description }}</td><td class="rb-num">{{ fmt(r.margin) }}</td><td class="rb-num">[{{ fmt(r.margin_lower) }}, {{ fmt(r.margin_upper) }}]</td><td class="rb-st-{{ r.status }}">{{ r.status }}{% if r.error %} — {{ r.error }}{% endif %}</td><td class="rb-num">{{ fmt(r.latency_ms_per_row) }}</td></tr>{% endfor %}
+</table></details></div>
+
+<h2>Reproducibility</h2>
+<div class="rb-card"><table>
+<tr><th>Seed</th><td>{{ manifest.run_spec.seed }}</td></tr>
+<tr><th>Model</th><td>{{ manifest.model.adapter }} · static <code>{{ manifest.model.static_fingerprint[:16] }}…</code> · behavioural <code>{{ (manifest.model.behavioural_fingerprint or '')[:16] }}…</code></td></tr>
+{% for split, d in manifest.data.items() %}<tr><th>Data: {{ split }}</th><td>{{ d.n_rows }} rows · <code>{{ d.fingerprint[:16] }}…</code></td></tr>{% endfor %}
+<tr><th>Environment</th><td>Python {{ manifest.environment.python }} · {{ manifest.environment.platform }} · {% for k, v in manifest.environment.packages.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+<tr><th>Definitions</th><td>Margin g = M − τ (higher-is-better) or τ − M; failure iff g &lt; 0. Search CIs: {{ manifest.run_spec.n_boot }} bootstrap replicates, unit {{ boot_unit }}, level {{ manifest.run_spec.level }}. ECE: top-label, 15 equal-width bins (lo, hi], L1. Brier (binary): mean (p₊ − y)².</td></tr>
+</table>
+<p class="rb-muted">Robustera reports observed evidence on the supplied data and scenario space. It is not a safety certification; surrogate predictions are not guarantees and no global worst case is claimed. Intervals and p-values resample rows of one perturbed dataset per scenario: they are conditional on the random realisation of each stochastic operator fixed by the run seed.</p>
+</div>
+</div>
+{% if standalone %}</body></html>{% endif %}

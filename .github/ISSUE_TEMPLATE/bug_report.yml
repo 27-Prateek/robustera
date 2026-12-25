@@ -1,0 +1,19 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "Include the full error output."}
+    validations: {required: true}
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Code or config plus data generation. Do not attach confidential data.
+      render: python
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: "Output of `robustera version` and Python version"}
+    validations: {required: true}

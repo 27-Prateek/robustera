@@ -1,0 +1,20 @@
+# Paired comparison of two models on identical perturbed samples.
+#   robustera compare examples/configs/compare_models.yaml
+task: classification
+data:
+  source: {type: sklearn, name: breast_cancer}
+  split: {train: 0.4, search: 0.3, confirm: 0.3, seed: 0}
+models:
+  logreg:
+    estimator: LogisticRegression
+    params: {max_iter: 3000}
+    preprocess: [SimpleImputer, StandardScaler]
+  boosting:
+    estimator: HistGradientBoostingClassifier
+    params: {random_state: 0}
+gates: [{metric: accuracy, threshold: 0.9}]
+scenarios:
+  - {operator: mcar, params: {rate: [0.0, 0.5]}}
+  - {operator: gaussian_noise, params: {scale: [0.0, 1.0]}}
+seed: 0
+output: robustera_runs/compare

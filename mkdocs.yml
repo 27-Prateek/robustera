@@ -1,0 +1,101 @@
+site_name: Robustera
+site_description: Find where your ML model stops being good enough, and prove it. Budget-aware discovery, confirmation and replay of ML failure boundaries.
+site_author: S M Asiful Islam Saky
+site_url: https://saky-semicolon.github.io/robustera/
+repo_url: https://github.com/saky-semicolon/robustera
+repo_name: saky-semicolon/robustera
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 S M Asiful Islam Saky &middot; Apache License 2.0
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.action.edit
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: teal
+      toggle: {icon: material/weather-night, name: Switch to dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: teal
+      toggle: {icon: material/weather-sunny, name: Switch to light mode}
+
+extra_css:
+  - assets/extra.css
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options: {show_source: false, docstring_style: google, members_order: source}
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/saky-semicolon/robustera
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Guide:
+      - Concepts: concepts.md
+      - CLI reference: cli.md
+      - Configuration: configuration.md
+      - Tutorials: tutorials/index.md
+      - Extending: extending.md
+  - Evidence:
+      - Ground-truth validation: validation.md
+      - Benchmarks: benchmarks.md
+      - Limitations: limitations.md
+  - API reference: api/index.md
+  - Project:
+      - Roadmap: roadmap.md
+      - Changelog: changelog.md
+      - Contributing: contributing.md
+      - Literature review: research/literature_review.md

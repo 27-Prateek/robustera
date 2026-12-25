@@ -1,0 +1,128 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "robustera"
+dynamic = ["version"]
+description = "Budget-aware discovery, confirmation and replay of ML failure boundaries."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "S M Asiful Islam Saky" }]
+maintainers = [{ name = "S M Asiful Islam Saky" }]
+keywords = [
+    "machine-learning", "robustness", "reliability", "stress-testing",
+    "level-set-estimation", "bayesian-optimization", "model-validation",
+    "mlops", "ml-testing", "distribution-shift", "data-perturbation", "release-gate",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "scikit-learn>=1.2",
+    "pydantic>=2.4,<3",
+    "typer>=0.9",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.6"]
+vision = ["pillow>=9.0"]
+torch = ["torch>=2.0", "pillow>=9.0"]
+pandas = ["pandas>=1.5"]
+parquet = ["pyarrow>=12", "pandas>=1.5"]
+all = ["matplotlib>=3.6", "pillow>=9.0", "pandas>=1.5", "pyarrow>=12"]
+dev = [
+    "pytest>=7.4", "pytest-cov>=4", "hypothesis>=6.80", "ruff>=0.5",
+    "mypy>=1.8", "types-PyYAML", "build>=1.0", "matplotlib>=3.6",
+    "pillow>=9.0", "pandas>=1.5", "nbformat>=5", "nbclient>=0.9", "ipykernel>=6",
+    "jsonschema>=4", "twine>=5",
+]
+docs = ["mkdocs>=1.5", "mkdocs-material>=9", "mkdocstrings[python]>=0.24"]
+
+[project.scripts]
+robustera = "robustera.cli.main:main"
+
+[project.entry-points.pytest11]
+robustera = "robustera.testing.plugin"
+
+[project.urls]
+Homepage = "https://github.com/saky-semicolon/robustera"
+Documentation = "https://saky-semicolon.github.io/robustera/"
+Repository = "https://github.com/saky-semicolon/robustera"
+Issues = "https://github.com/saky-semicolon/robustera/issues"
+Changelog = "https://github.com/saky-semicolon/robustera/blob/main/CHANGELOG.md"
+[tool.hatch.version]
+path = "src/robustera/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/robustera"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/robustera", "tests", "benchmarks/*.py", "examples/*.py", "examples/*.yaml",
+    "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff", "pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]  # tests/validation imports the benchmarks package
+addopts = "-ra --strict-markers"
+markers = [
+    "slow: long-running tests (deselect with -m 'not slow')",
+    "torch: requires PyTorch",
+    "perf: performance / resource tests",
+]
+filterwarnings = ["error::robustera.core.errors.RobusteraWarning"]
+
+[tool.coverage.run]
+source = ["robustera"]
+branch = true
+omit = ["*/robustera/adapters/torch.py"]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "C4", "SIM", "RUF", "NPY", "PT"]
+ignore = [
+    "S101", "N803", "N806", "RUF012", "S311", "B008", "B905", "RUF001", "RUF002", "RUF003",
+    "RUF046", "RUF007", "C408", "PT018", "N812",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "N", "PT011", "B017", "E501", "B023", "RUF059"]
+"benchmarks/**" = ["S", "N"]
+"examples/**" = ["S", "N"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+files = ["src/robustera"]

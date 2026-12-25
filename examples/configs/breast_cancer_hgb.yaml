@@ -1,0 +1,26 @@
+# Release gate for a gradient-boosting classifier under missing data and sensor noise.
+#   robustera validate examples/configs/breast_cancer_hgb.yaml
+#   robustera run      examples/configs/breast_cancer_hgb.yaml
+#   robustera replay   robustera_runs/breast_cancer_hgb
+task: classification
+data:
+  source: {type: sklearn, name: breast_cancer}        # bundled with scikit-learn: offline
+  split: {train: 0.4, search: 0.3, confirm: 0.3, seed: 0}
+model:
+  estimator: HistGradientBoostingClassifier            # from the built-in allowlist
+  params: {random_state: 0}
+gates:
+  # With several gates each needs a scale: margins are divided by it before taking the min.
+  - {metric: f1_macro, threshold: 0.90, scale: 0.05}
+  - {metric: ece, threshold: 0.10, scale: 0.05}        # lower-is-better: direction inferred
+scenarios:
+  - {operator: mcar, name: missing, params: {rate: [0.0, 0.6]}}
+  - {operator: gaussian_noise, name: noise, params: {scale: [0.0, 1.5]}}
+# Failures INSIDE this envelope make the run fail (exit 1); outside it they are reported only.
+envelope: {missing.rate: [0.0, 0.2], noise.scale: [0.0, 0.5]}
+budget: {max_evaluations: 80, confirmation_evaluations: 10, shrink_evaluations: 8}
+search: {method: afbd}
+confirm: {alpha: 0.05, correction: holm}
+seed: 42
+output: robustera_runs/breast_cancer_hgb
+reports: [html, json, csv]

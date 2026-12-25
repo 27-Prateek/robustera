@@ -1,0 +1,40 @@
+name: Release
+
+# Manual only: never runs on push. Publishing requires a maintainer to trigger this
+# workflow and to approve the protected "pypi" / "testpypi" environments.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "testpypi or pypi"
+        required: true
+        default: testpypi
+        type: choice
+        options: [testpypi, pypi]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: python -m pip install build twine && python -m build && python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with: {name: dist, path: dist/}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    permissions:
+      id-token: write   # PyPI trusted publishing (OIDC): no API tokens stored
+    steps:
+      - uses: actions/download-artifact@v8
+        with: {name: dist, path: dist/}
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: ${{ inputs.target == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
