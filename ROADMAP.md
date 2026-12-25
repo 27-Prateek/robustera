@@ -9,11 +9,10 @@ help set the order.
 
 ## Next: release 0.1.x
 
-- [ ] First run of the CI matrix on GitHub (Linux, macOS, Windows × Python 3.10–3.14). It is
-      configured but has only run locally on Linux so far.
+- [x] CI on GitHub: Linux, macOS and Windows × Python 3.10–3.14, all passing.
 - [ ] Publish to TestPyPI, then PyPI (trusted publishing workflow is in place).
 - [ ] Zenodo DOI for citation.
-- [ ] Hosted documentation on GitHub Pages.
+- [x] Hosted documentation on [GitHub Pages](https://saky-semicolon.github.io/robustera/).
 
 ## Later: 0.2
 

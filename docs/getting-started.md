@@ -4,18 +4,21 @@ This page takes you from install to your first verdict in about five minutes.
 
 ## 1. Install
 
-Robustera needs Python 3.10–3.14. Until the first PyPI release, install it from GitHub:
+Robustera needs Python 3.10–3.14:
 
 ```bash
-pip install "robustera @ git+https://github.com/saky-semicolon/robustera"
+pip install robustera
 ```
+
+For the latest development version, install from GitHub instead:
+`pip install "robustera @ git+https://github.com/saky-semicolon/robustera"`.
 
 Optional extras: `[plot]` (PDF/PNG figures, via Matplotlib), `[vision]` (image
 operators), `[torch]` (PyTorch models), `[pandas]`, `[parquet]` (Parquet data), and
 `[all]` (plot, vision, pandas and parquet; PyTorch is kept separate because it is large):
 
 ```bash
-pip install "robustera[all] @ git+https://github.com/saky-semicolon/robustera"
+pip install "robustera[all]"
 ```
 
 Check the install:
