@@ -114,7 +114,7 @@ check = replay("run_bundle", model, (X_search, y_search), confirm=(X_hold, y_hol
 assert check.ok and check.conclusions_verified
 ```
 
-This example runs in under 10 seconds on a laptop CPU. A longer, commented version is
+This example takes about 10 seconds on a laptop CPU. A longer, commented version is
 [`examples/quickstart.py`](https://github.com/saky-semicolon/robustera/blob/main/examples/quickstart.py).
 
 ### In CI and pytest
@@ -140,19 +140,18 @@ readable summary. `--format text|json` forces either.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Model + requirement<br/>+ perturbation space] --> B[Clean baseline]
-    B --> C[Probe the envelope's<br/>corners]
-    C --> D[Adaptive search<br/>near the boundary]
-    D --> E[Shrink failures to<br/>the mildest one]
-    E --> F[Lock the family<br/>SHA-256]
-    F --> G[Confirm on the<br/>independent holdout]
-    G --> H{Decision}
-    H -->|0| P[pass]
-    H -->|1| X[fail / inconclusive]
-    H --> R[Report + replayable<br/>evidence bundle]
-```
+A run goes through these steps:
+
+1. **Baseline.** Measure the model on clean data against your requirement.
+2. **Sweeps and envelope probe.** Vary one condition at a time, then test the corners and
+   interior of the operating envelope (the conditions the model must handle).
+3. **Adaptive search.** Spend the evaluation budget near the boundary between pass and fail.
+4. **Shrinking.** Move each failure toward the clean baseline to find the mildest
+   condition that still fails.
+5. **Locking.** Fix the list of suspected failures and record its SHA-256 hash.
+6. **Confirmation.** Test the locked failures on the independent holdout data.
+7. **Decision and evidence.** Report `pass`, `fail`, `inconclusive` or `invalid`, and save a
+   report and a replayable evidence bundle.
 
 | Decision | Exit | When |
 |---|:---:|---|
