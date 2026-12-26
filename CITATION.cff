@@ -12,6 +12,7 @@ authors:
 repository-code: "https://github.com/saky-semicolon/robustera"
 url: "https://saky-semicolon.github.io/robustera/"
 version: 0.1.0
+date-released: 2026-12-26
 license: Apache-2.0
 keywords:
   - machine learning

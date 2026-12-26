@@ -91,7 +91,7 @@ Prints the JSON Schema of `report.json`.
 
 ### `robustera version`
 
-Prints the installed version.
+Prints the installed version. `robustera --version` (or `-V`) does the same.
 
 ## Environment variables
 

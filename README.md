@@ -175,7 +175,7 @@ the outcome, and the reason says so. Details: [Concepts](https://saky-semicolon.
 | **Statistics** | row, cluster and block bootstrap; paired differences; Holm and Benjamini–Hochberg; per-gate tests; Wilson intervals; subgroup minimum support |
 | **Metrics** | accuracy, balanced accuracy, F1, precision, recall, AUROC, AUPRC, Brier, NLL, ECE, AURC, MAE, RMSE, R² (parity-tested against scikit-learn) |
 | **Reports** | self-contained HTML (no JavaScript), JSON with a schema, CSV, LaTeX, PDF/SVG/PNG figures |
-| **CLI** | `init`, `run`, `validate`, `replay`, `show`, `open`, `compare`, `operators`, `schema` |
+| **CLI** | `init`, `run`, `validate`, `replay`, `show`, `open`, `compare`, `operators`, `schema`, `version` |
 
 Add your own perturbation by subclassing `robustera.Operator`: see
 [Extending](https://saky-semicolon.github.io/robustera/extending/).
@@ -213,8 +213,8 @@ confirmed*, not *proven safe*.
 
 ## Roadmap
 
-PyPI release, CI on macOS and Windows, OpenML and real-shift benchmark datasets, and more
-perturbation families. See [ROADMAP.md](https://github.com/saky-semicolon/robustera/blob/main/ROADMAP.md). Ideas and votes are welcome in
+Planned next: a Zenodo DOI for citation, benchmarks on public OpenML and real-shift
+datasets, and more perturbation families. See [ROADMAP.md](https://github.com/saky-semicolon/robustera/blob/main/ROADMAP.md). Ideas and votes are welcome in
 [Discussions](https://github.com/saky-semicolon/robustera/discussions).
 
 ## Contributing

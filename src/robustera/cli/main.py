@@ -30,6 +30,27 @@ app = typer.Typer(
     ),
 )
 
+
+def _show_version(value: bool) -> None:
+    if value:
+        typer.echo(__version__)
+        raise typer.Exit()
+
+
+@app.callback()
+def _root(
+    version: bool = typer.Option(
+        False,
+        "--version",
+        "-V",
+        help="Print the version and exit.",
+        callback=_show_version,
+        is_eager=True,
+    ),
+) -> None:
+    """Top-level options (the help text comes from ``app``)."""
+
+
 EXIT_PASS, EXIT_FAIL, EXIT_INVALID = 0, 1, 2
 EXIT_CANCELLED = 130  # init cancelled (Ctrl-C or end of input): nothing written
 

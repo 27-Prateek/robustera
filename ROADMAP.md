@@ -10,7 +10,7 @@ help set the order.
 ## Next: release 0.1.x
 
 - [x] CI on GitHub: Linux, macOS and Windows × Python 3.10–3.14, all passing.
-- [ ] Publish to TestPyPI, then PyPI (trusted publishing workflow is in place).
+- [x] Published on [PyPI](https://pypi.org/project/robustera/) with trusted publishing.
 - [ ] Zenodo DOI for citation.
 - [x] Hosted documentation on [GitHub Pages](https://saky-semicolon.github.io/robustera/).
 

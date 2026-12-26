@@ -6,7 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0] — first public release
+### Added
+- `robustera --version` (and `-V`) prints the installed version, like `robustera version`.
+
+## [0.1.0] - 2026-12-26
+
+First public release.
 
 ### Stress testing
 - `StressTest` Python API and the `robustera` command line, with exit codes

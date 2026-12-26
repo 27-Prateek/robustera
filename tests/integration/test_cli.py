@@ -143,6 +143,11 @@ def test_misc_commands():
     r = runner.invoke(app, ["schema"])
     assert r.exit_code == 0 and json.loads(r.stdout)["title"].startswith("Robustera report")
     assert runner.invoke(app, ["version"]).stdout.strip()
+    from robustera import __version__
+
+    for flag in ("--version", "-V"):
+        r = runner.invoke(app, [flag])
+        assert r.exit_code == 0 and r.stdout.strip() == __version__
     assert runner.invoke(app, ["run"]).exit_code == 2  # usage error
 
 
