@@ -23,45 +23,19 @@ evidence bundle. The verdict is a CI-ready exit code.
 
 ![robustera run](assets/demo-run.svg){ .rb-shot width="780" }
 
-<div class="grid cards" markdown>
+## Key features
 
--   :material-target:{ .lg } **Searches where it matters**
-
-    ---
-
-    An adaptive searcher spends a fixed budget near the pass/fail boundary, not on a grid.
-
--   :material-flask-outline:{ .lg } **Confirms before it accuses**
-
-    ---
-
-    Failures are locked, then tested on an independent holdout with Holm correction.
-
--   :material-traffic-light:{ .lg } **Gives a release decision**
-
-    ---
-
-    `pass` / `fail` / `inconclusive` / `invalid`, with exit codes for CI and a pytest plugin.
-
--   :material-replay:{ .lg } **Leaves replayable evidence**
-
-    ---
-
-    `robustera replay` re-runs every evaluation and re-derives the decision.
-
--   :material-wizard-hat:{ .lg } **Easy to start**
-
-    ---
-
-    `robustera init` asks a few questions and writes a commented config.
-
--   :material-shield-lock-outline:{ .lg } **Offline and safe by default**
-
-    ---
-
-    No cloud, LLM or telemetry. Safe YAML. Pickles need a flag and a SHA-256 pin.
-
-</div>
+- **Focused search.** A fixed budget of model evaluations is spent near the point where
+  the model starts to fail, instead of on a fixed grid.
+- **Independent confirmation.** Each suspected failure is recorded, then tested again on
+  separate holdout data with Holm correction for multiple tests.
+- **A clear release decision.** The result is `pass`, `fail`, `inconclusive` or `invalid`,
+  with exit codes for CI and a pytest plugin.
+- **Reproducible results.** `robustera replay` re-runs every evaluation and derives the
+  decision again.
+- **Easy setup.** `robustera init` asks a few questions and writes a commented config file.
+- **Offline and safe by default.** No cloud service, LLM or telemetry. Configs use safe
+  YAML. Pickled models need an explicit flag and a SHA-256 pin.
 
 ## Three commands
 
@@ -71,7 +45,7 @@ robustera run robustera.yaml          # live progress, then a verdict
 robustera open robustera_runs/<name>  # the HTML report
 ```
 
-## Honest about what it shows
+## What the results show
 
 Robustera's statistics are checked against planted failures with known answers:
 149 of 156 pre-registered checks pass, and the false-alarm rate at the exact boundary is

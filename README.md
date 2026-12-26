@@ -21,9 +21,9 @@
 </p>
 
 <p align="center">
-  <a href="#-quickstart">Quickstart</a> ·
-  <a href="#-how-it-works">How it works</a> ·
-  <a href="#-evidence-not-claims">Evidence</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#validation">Validation</a> ·
   <a href="https://saky-semicolon.github.io/robustera/">Documentation</a> ·
   <a href="https://github.com/saky-semicolon/robustera/blob/main/CONTRIBUTING.md">Contributing</a>
 </p>
@@ -44,25 +44,26 @@ You state the requirement (for example `accuracy ≥ 0.90`) and the conditions t
 breaks, confirms each failure on data the search never saw, and gives a verdict a CI
 pipeline can act on: `pass`, `fail`, `inconclusive` or `invalid`.
 
-## ✨ Why Robustera
+## Key features
 
-- 🎯 **Searches where it matters.** An adaptive searcher spends its fixed budget near the
-  pass/fail boundary instead of on a grid. Grid, random, Sobol and level-set searchers
-  are included as baselines.
-- 🔬 **Confirms before it accuses.** Suspected failures are locked (hashed) and then
-  re-tested on an independent holdout, with a one-sided bootstrap test and Holm
-  correction. The false-alarm rate is controlled and [measured](https://saky-semicolon.github.io/robustera/validation/).
-- 🚦 **Gives a release decision.** Exit codes `0 / 1 / 2` make it a CI gate. Failures
-  inside your declared operating envelope block release; failures beyond it are mapped
-  and reported.
-- 🔁 **Leaves replayable evidence.** `robustera replay` re-runs every evaluation, checks
-  data and model fingerprints, and re-derives the decision.
-- 🧙 **Easy to start.** `robustera init` asks a few questions and writes a commented config;
-  it can measure your model's clean score to help set the bar.
-- 🔒 **Offline and safe by default.** No cloud, LLM or telemetry. Safe YAML only. Pickled
-  models load only with an explicit flag and a matching SHA-256.
+- **Focused search.** Robustera spends its limited number of model evaluations near the
+  point where the model starts to fail, instead of testing a fixed grid. Grid, random,
+  Sobol and level-set searchers are included for comparison.
+- **Independent confirmation.** A suspected failure is first recorded (hashed) and then
+  tested again on separate holdout data that the search never used. A one-sided bootstrap
+  test with Holm correction keeps the false-alarm rate under control, and that rate is
+  [measured](https://saky-semicolon.github.io/robustera/validation/).
+- **A clear release decision.** Exit codes `0 / 1 / 2` let a CI pipeline act on the result.
+  Failures inside the conditions you declared (the operating envelope) block a release.
+  Failures outside it are reported but do not block.
+- **Reproducible results.** `robustera replay` re-runs every evaluation, checks the data
+  and model fingerprints, and derives the decision again.
+- **Easy setup.** `robustera init` asks a few questions and writes a commented config file.
+  It can measure your model's score on clean data to help you choose a threshold.
+- **Offline and safe by default.** No cloud service, LLM or telemetry. Configs are read
+  with safe YAML only. Pickled models load only with an explicit flag and a matching SHA-256.
 
-## 🚀 Quickstart
+## Quickstart
 
 ```bash
 pip install robustera                 # Python 3.10–3.14
@@ -113,7 +114,7 @@ check = replay("run_bundle", model, (X_search, y_search), confirm=(X_hold, y_hol
 assert check.ok and check.conclusions_verified
 ```
 
-It runs in under 10 seconds on a laptop CPU. A longer, commented version is
+This example runs in under 10 seconds on a laptop CPU. A longer, commented version is
 [`examples/quickstart.py`](https://github.com/saky-semicolon/robustera/blob/main/examples/quickstart.py).
 
 ### In CI and pytest
@@ -137,7 +138,7 @@ def test_tolerates_mild_missingness(robustera_assert, model, search_split, holdo
 When output is piped (as in CI), commands print JSON; on a terminal they print the
 readable summary. `--format text|json` forces either.
 
-## 🧭 How it works
+## How it works
 
 ```mermaid
 flowchart LR
@@ -163,7 +164,7 @@ flowchart LR
 Declare an envelope: without one, failures are reported but only the clean model decides
 the outcome, and the reason says so. Details: [Concepts](https://saky-semicolon.github.io/robustera/concepts/).
 
-## 🧰 What's in the box
+## What is included
 
 | Area | Contents |
 |---|---|
@@ -179,7 +180,7 @@ the outcome, and the reason says so. Details: [Concepts](https://saky-semicolon.
 Add your own perturbation by subclassing `robustera.Operator`: see
 [Extending](https://saky-semicolon.github.io/robustera/extending/).
 
-## 📊 Evidence, not claims
+## Validation
 
 Robustera's own correctness is tested end to end against planted failures whose answers
 are known in closed form (see [docs/validation.md](https://saky-semicolon.github.io/robustera/validation/)).
@@ -198,7 +199,7 @@ evaluations was **not** met. Known limits are listed in
 [docs/limitations.md](https://saky-semicolon.github.io/robustera/limitations/). In short: `pass` means *no failure was
 confirmed*, not *proven safe*.
 
-## 📚 Documentation
+## Documentation
 
 | | |
 |---|---|
@@ -210,13 +211,13 @@ confirmed*, not *proven safe*.
 | [Extending](https://saky-semicolon.github.io/robustera/extending/) | Operators, metrics, adapters, searchers |
 | [Security](https://github.com/saky-semicolon/robustera/blob/main/SECURITY.md) | Threat model and reporting |
 
-## 🗺️ Roadmap
+## Roadmap
 
 PyPI release, CI on macOS and Windows, OpenML and real-shift benchmark datasets, and more
 perturbation families. See [ROADMAP.md](https://github.com/saky-semicolon/robustera/blob/main/ROADMAP.md). Ideas and votes are welcome in
 [Discussions](https://github.com/saky-semicolon/robustera/discussions).
 
-## 🤝 Contributing
+## Contributing
 
 Contributions of every size are welcome: bug reports, perturbation operators, metrics,
 docs and benchmark results (negative ones included). Start with
@@ -224,9 +225,9 @@ docs and benchmark results (negative ones included). Start with
 [good first issues](https://github.com/saky-semicolon/robustera/labels/good%20first%20issue).
 Please follow the [Code of Conduct](https://github.com/saky-semicolon/robustera/blob/main/CODE_OF_CONDUCT.md).
 
-If Robustera is useful to you, a ⭐ helps others find it.
+If you find Robustera useful, starring the repository helps others find it.
 
-## 📖 Citing
+## Citation
 
 If you use Robustera in research, please cite it (GitHub's *Cite this repository* button
 reads [CITATION.cff](https://github.com/saky-semicolon/robustera/blob/main/CITATION.cff)):
@@ -241,6 +242,6 @@ reads [CITATION.cff](https://github.com/saky-semicolon/robustera/blob/main/CITAT
 }
 ```
 
-## 📄 License
+## License
 
 [Apache License 2.0](https://github.com/saky-semicolon/robustera/blob/main/LICENSE). Copyright © 2026 S M Asiful Islam Saky.
