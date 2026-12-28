@@ -11,6 +11,7 @@ All notable changes are documented here. The format follows
 - `robustera --version` (and `-V`) prints the installed version, like `robustera version`.
 - `robustera operators` takes `--format` (`-f`), like the other commands: `--format json`
   prints a JSON array of operators with their modality, parameters and description.
+- `medae` (median absolute error) metric for regression, parity-tested against scikit-learn.
 
 ## [0.1.0] - 2026-12-26
 
